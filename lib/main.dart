@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'presentation/pages/accueil/splash_page.dart';
 import 'presentation/themes/app_theme.dart';
 
 void main() {
@@ -15,18 +16,7 @@ class EduLyceeApp extends StatelessWidget {
       title: 'EduLycee',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const Scaffold(
-        body: Center(
-          child: Text(
-            'Bienvenue sur EduLycee',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primaryColor,
-            ),
-          ),
-        ),
-      ),
+      home: const SplashPage(),
     );
   }
 }

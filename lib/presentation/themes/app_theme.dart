@@ -5,6 +5,7 @@ class AppTheme {
 
   // Couleurs principales de l'application.
   static const Color primaryColor = Color(0xFF2563EB);
+  static const Color accentColor = Color(0xFFFFA726);
   static const Color backgroundColor = Color(0xFFF7F9FC);
   static const Color textColor = Color(0xFF172554);
 

@@ -2,18 +2,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:edulycee/main.dart';
+import 'package:edulycee/presentation/pages/accueil/splash_page.dart';
 
 void main() {
-  testWidgets('EduLycee affiche son écran de bienvenue', (
+  testWidgets('EduLycee affiche son écran de démarrage', (
     WidgetTester tester,
   ) async {
-    // Construire l'application.
     await tester.pumpWidget(const EduLyceeApp());
 
-    // Vérifier le titre de bienvenue.
-    expect(find.text('Bienvenue sur EduLycee'), findsOneWidget);
+    // Vérifier que l'écran Splash est affiché.
+    expect(find.byType(SplashPage), findsOneWidget);
 
     // Vérifier le nom de l'application.
-    expect(find.byType(MaterialApp), findsOneWidget);
+    expect(find.text('DEVMOB-EduLycee'), findsOneWidget);
+
+    // Vérifier la description.
+    expect(
+      find.text('Application Mobile\nde Gestion des Notes Lycée'),
+      findsOneWidget,
+    );
+
+    // Vérifier l'indicateur de chargement.
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 }
