@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../themes/app_theme.dart';
+import 'choix_role_page.dart';
 
 class ConnexionPage extends StatefulWidget {
   const ConnexionPage({super.key});
@@ -26,11 +27,9 @@ class _ConnexionPageState extends State<ConnexionPage> {
 
   void _seConnecter() {
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('L’authentification sera disponible au Jour 7.'),
-        ),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (context) => const ChoixRolePage()));
     }
   }
 
