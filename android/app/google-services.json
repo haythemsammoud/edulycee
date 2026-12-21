@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "277004383721",
+    "project_id": "edulycee-c3a57",
+    "storage_bucket": "edulycee-c3a57.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:277004383721:android:5992b3f3c2fe87b7fbc778",
+        "android_client_info": {
+          "package_name": "com.edulycee.edulycee"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABJE-OtLbB16cOuDMe1T5PiOOHGf8giSg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
