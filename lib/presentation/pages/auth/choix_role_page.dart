@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../themes/app_theme.dart';
+import '../administration/administration_dashboard_page.dart';
+import '../eleve/eleve_dashboard_page.dart';
+import '../parent/parent_dashboard_page.dart';
+import '../professeur/professeur_dashboard_page.dart';
+import '../vie_scolaire/vie_scolaire_dashboard_page.dart';
 
 class ChoixRolePage extends StatefulWidget {
   const ChoixRolePage({super.key});
@@ -40,9 +45,31 @@ class _ChoixRolePageState extends State<ChoixRolePage> {
   void _continuer() {
     if (_roleSelectionne == null) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Profil sélectionné : $_roleSelectionne')),
-    );
+    late final Widget destination;
+
+    switch (_roleSelectionne) {
+      case 'Élève':
+        destination = const EleveDashboardPage();
+
+      case 'Professeur':
+        destination = const ProfesseurDashboardPage();
+
+      case 'Parent':
+        destination = const ParentDashboardPage();
+
+      case 'Administration':
+        destination = const AdministrationDashboardPage();
+
+      case 'Vie Scolaire':
+        destination = const VieScolaireDashboardPage();
+
+      default:
+        return;
+    }
+
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (context) => destination));
   }
 
   Widget _construireCarteRole({

@@ -17,6 +17,18 @@ void main() {
     expect(find.text('Vie Scolaire'), findsOneWidget);
   });
 
+  testWidgets('Le bouton Continuer est désactivé sans sélection', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+
+    final bouton = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'Continuer'),
+    );
+
+    expect(bouton.onPressed, isNull);
+  });
+
   testWidgets('Permet de sélectionner un profil', (WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
 
@@ -33,9 +45,29 @@ void main() {
     expect(bouton.onPressed, isNotNull);
   });
 
-  testWidgets('Affiche le profil sélectionné après Continuer', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('Navigue vers le dashboard Élève', (WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+
+    await tester.ensureVisible(find.text('Élève'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Élève'));
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Continuer'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Espace Élève'), findsNWidgets(2));
+    expect(
+      find.text('Votre tableau de bord sera bientôt disponible.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Navigue vers le dashboard Parent', (WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
 
     await tester.ensureVisible(find.text('Parent'));
@@ -50,6 +82,66 @@ void main() {
     await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Profil sélectionné : Parent'), findsOneWidget);
+    expect(find.text('Espace Parent'), findsNWidgets(2));
+  });
+
+  testWidgets('Navigue vers le dashboard Professeur', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+
+    await tester.ensureVisible(find.text('Professeur'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Professeur'));
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Continuer'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Espace Professeur'), findsNWidgets(2));
+  });
+
+  testWidgets('Navigue vers le dashboard Administration', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+
+    await tester.ensureVisible(find.text('Administration'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Administration'));
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Continuer'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Espace Administration'), findsNWidgets(2));
+  });
+
+  testWidgets('Navigue vers le dashboard Vie Scolaire', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+
+    await tester.ensureVisible(find.text('Vie Scolaire'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Vie Scolaire'));
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Continuer'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Espace Vie Scolaire'), findsNWidgets(2));
   });
 }
