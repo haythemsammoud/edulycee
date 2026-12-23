@@ -60,11 +60,14 @@ void main() {
     await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Espace Élève'), findsNWidgets(2));
-    expect(
-      find.text('Votre tableau de bord sera bientôt disponible.'),
-      findsOneWidget,
-    );
+    expect(find.text('Bonjour, Élève !'), findsOneWidget);
+    expect(find.text('Résumé scolaire'), findsOneWidget);
+    expect(find.text('Accès rapide'), findsOneWidget);
+    expect(find.text('Moyenne /20'), findsOneWidget);
+    expect(find.text('Mes notes'), findsOneWidget);
+    expect(find.text('Emploi du temps'), findsOneWidget);
+    expect(find.text('Mes absences'), findsOneWidget);
+    expect(find.text('Devoirs'), findsOneWidget);
   });
 
   testWidgets('Navigue vers le dashboard Parent', (WidgetTester tester) async {
