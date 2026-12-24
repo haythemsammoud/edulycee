@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../themes/app_theme.dart';
+import 'mes_notes_page.dart';
 
 class EleveDashboardPage extends StatelessWidget {
   const EleveDashboardPage({super.key});
@@ -130,7 +131,7 @@ class EleveDashboardPage extends StatelessWidget {
                     children: const [
                       _StatCard(
                         titre: 'Moyenne',
-                        valeur: '14,50',
+                        valeur: '14,35',
                         unite: '/20',
                         icone: Icons.trending_up,
                         couleur: AppTheme.primaryColor,
@@ -172,7 +173,13 @@ class EleveDashboardPage extends StatelessWidget {
                 description: 'Consulter vos notes et résultats.',
                 icone: Icons.grade_outlined,
                 couleur: AppTheme.primaryColor,
-                onTap: () => _afficherMessage(context, 'Mes notes'),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const MesNotesPage(),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
 
