@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../themes/app_theme.dart';
 import 'mes_notes_page.dart';
+import 'emploi_du_temps_page.dart';
 
 class EleveDashboardPage extends StatelessWidget {
   const EleveDashboardPage({super.key});
@@ -188,7 +189,13 @@ class EleveDashboardPage extends StatelessWidget {
                 description: 'Consulter votre planning des cours.',
                 icone: Icons.calendar_month_outlined,
                 couleur: const Color(0xFF16A085),
-                onTap: () => _afficherMessage(context, 'Emploi du temps'),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const EmploiDuTempsPage(),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
 
