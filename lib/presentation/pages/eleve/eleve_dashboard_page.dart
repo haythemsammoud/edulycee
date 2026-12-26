@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../themes/app_theme.dart';
 import 'mes_notes_page.dart';
 import 'emploi_du_temps_page.dart';
+import 'mes_absences_page.dart';
+import 'mes_devoirs_page.dart';
 
 class EleveDashboardPage extends StatelessWidget {
   const EleveDashboardPage({super.key});
@@ -204,7 +206,13 @@ class EleveDashboardPage extends StatelessWidget {
                 description: 'Suivre vos absences et retards.',
                 icone: Icons.event_busy_outlined,
                 couleur: AppTheme.accentColor,
-                onTap: () => _afficherMessage(context, 'Mes absences'),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const MesAbsencesPage(),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
 
@@ -213,7 +221,13 @@ class EleveDashboardPage extends StatelessWidget {
                 description: 'Retrouver les devoirs à préparer.',
                 icone: Icons.menu_book_outlined,
                 couleur: const Color(0xFF8B5CF6),
-                onTap: () => _afficherMessage(context, 'Devoirs'),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const MesDevoirsPage(),
+                    ),
+                  );
+                },
               ),
 
               const SizedBox(height: 24),
