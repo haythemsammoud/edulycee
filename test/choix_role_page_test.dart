@@ -85,7 +85,15 @@ void main() {
     await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Espace Parent'), findsNWidgets(2));
+    expect(find.text('Bonjour, Parent !'), findsOneWidget);
+    expect(find.text('Espace Parent'), findsOneWidget);
+    expect(find.text('Mon enfant'), findsOneWidget);
+    expect(find.text('Ahmed Ben Ali'), findsOneWidget);
+    expect(find.text('Résumé scolaire'), findsOneWidget);
+    expect(find.text('Suivi de mon enfant'), findsOneWidget);
+    expect(find.text('Résultats scolaires'), findsOneWidget);
+    expect(find.text('Absences et retards'), findsOneWidget);
+    expect(find.text('Emploi du temps'), findsOneWidget);
   });
 
   testWidgets('Navigue vers le dashboard Professeur', (
