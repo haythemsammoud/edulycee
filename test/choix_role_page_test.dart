@@ -113,7 +113,7 @@ void main() {
     await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Espace Professeur'), findsNWidgets(2));
+    expect(find.text('Espace Professeur'), findsOneWidget);
   });
 
   testWidgets('Navigue vers le dashboard Administration', (

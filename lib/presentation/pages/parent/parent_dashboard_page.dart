@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../themes/app_theme.dart';
 import 'resultats_scolaires_page.dart';
+import 'absences_retards_page.dart';
+import 'emploi_du_temps_parent_page.dart';
 
 class ParentDashboardPage extends StatelessWidget {
   const ParentDashboardPage({super.key});
@@ -13,6 +15,10 @@ class ParentDashboardPage extends StatelessWidget {
         behavior: SnackBarBehavior.floating,
       ),
     );
+  }
+
+  void _ouvrirPage(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (context) => page));
   }
 
   @override
@@ -236,13 +242,8 @@ class ParentDashboardPage extends StatelessWidget {
                 description: 'Consulter les notes et la moyenne.',
                 icone: Icons.grade_outlined,
                 couleur: AppTheme.primaryColor,
-               onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                builder: (context) => const ResultatsScolairesPage(),
-              ),
-            );
-          },
+                onTap: () =>
+                    _ouvrirPage(context, const ResultatsScolairesPage()),
               ),
               const SizedBox(height: 12),
 
@@ -251,7 +252,7 @@ class ParentDashboardPage extends StatelessWidget {
                 description: 'Suivre les absences de votre enfant.',
                 icone: Icons.event_busy_outlined,
                 couleur: AppTheme.accentColor,
-                onTap: () => _afficherMessage(context, 'Suivi des absences'),
+                onTap: () => _ouvrirPage(context, const AbsencesRetardsPage()),
               ),
               const SizedBox(height: 12),
 
@@ -260,7 +261,8 @@ class ParentDashboardPage extends StatelessWidget {
                 description: 'Consulter le planning des cours.',
                 icone: Icons.calendar_month_outlined,
                 couleur: const Color(0xFF16A085),
-                onTap: () => _afficherMessage(context, 'Emploi du temps'),
+                onTap: () =>
+                    _ouvrirPage(context, const EmploiDuTempsParentPage()),
               ),
 
               const SizedBox(height: 24),
