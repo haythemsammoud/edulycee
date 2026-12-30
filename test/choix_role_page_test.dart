@@ -133,7 +133,12 @@ void main() {
     await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Espace Administration'), findsNWidgets(2));
+    expect(find.text('Espace Administration'), findsOneWidget);
+    expect(find.text('Bonjour, Administrateur !'), findsOneWidget);
+    expect(find.text('Gestion des élèves'), findsOneWidget);
+    expect(find.text('Gestion des enseignants'), findsOneWidget);
+    expect(find.text('Gestion des classes'), findsOneWidget);
+    expect(find.text('Gestion des matières'), findsOneWidget);
   });
 
   testWidgets('Navigue vers le dashboard Vie Scolaire', (
@@ -153,6 +158,17 @@ void main() {
     await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Espace Vie Scolaire'), findsNWidgets(2));
+    expect(find.text('Bonjour, Responsable !'), findsOneWidget);
+    expect(find.text('Espace Vie Scolaire'), findsOneWidget);
+    expect(find.text('Vue générale'), findsOneWidget);
+    expect(find.text('Élèves présents'), findsOneWidget);
+    expect(find.text('Absents'), findsOneWidget);
+    expect(find.text('Retards'), findsOneWidget);
+    expect(find.text('Incidents'), findsOneWidget);
+    expect(find.text('Gestion de la vie scolaire'), findsOneWidget);
+    expect(find.text('Gestion des absences'), findsOneWidget);
+    expect(find.text('Gestion des retards'), findsOneWidget);
+    expect(find.text('Suivi des incidents'), findsOneWidget);
+    expect(find.text('Dossiers des élèves'), findsOneWidget);
   });
 }
