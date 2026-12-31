@@ -46,7 +46,9 @@ void main() {
   });
 
   testWidgets('Navigue vers le dashboard Élève', (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+    await tester.pumpWidget(
+      MaterialApp(home: ChoixRolePage(onRoleContinue: (_) async {})),
+    );
 
     await tester.ensureVisible(find.text('Élève'));
     await tester.pumpAndSettle();
@@ -71,7 +73,9 @@ void main() {
   });
 
   testWidgets('Navigue vers le dashboard Parent', (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+    await tester.pumpWidget(
+      MaterialApp(home: ChoixRolePage(onRoleContinue: (_) async {})),
+    );
 
     await tester.ensureVisible(find.text('Parent'));
     await tester.pumpAndSettle();
@@ -99,7 +103,9 @@ void main() {
   testWidgets('Navigue vers le dashboard Professeur', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+    await tester.pumpWidget(
+      MaterialApp(home: ChoixRolePage(onRoleContinue: (_) async {})),
+    );
 
     await tester.ensureVisible(find.text('Professeur'));
     await tester.pumpAndSettle();
@@ -119,7 +125,9 @@ void main() {
   testWidgets('Navigue vers le dashboard Administration', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+    await tester.pumpWidget(
+      MaterialApp(home: ChoixRolePage(onRoleContinue: (_) async {})),
+    );
 
     await tester.ensureVisible(find.text('Administration'));
     await tester.pumpAndSettle();
@@ -144,7 +152,9 @@ void main() {
   testWidgets('Navigue vers le dashboard Vie Scolaire', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: ChoixRolePage()));
+    await tester.pumpWidget(
+      MaterialApp(home: ChoixRolePage(onRoleContinue: (_) async {})),
+    );
 
     await tester.ensureVisible(find.text('Vie Scolaire'));
     await tester.pumpAndSettle();
