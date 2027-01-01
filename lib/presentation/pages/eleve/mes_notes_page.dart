@@ -1,64 +1,21 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/models/note_model.dart';
+import '../../../data/repositories/note_repository_impl.dart';
+import '../../../domain/entities/note.dart';
 import '../../themes/app_theme.dart';
 
-class MesNotesPage extends StatelessWidget {
+class MesNotesPage extends StatefulWidget {
   const MesNotesPage({super.key});
 
-  // Données de démonstration : Firebase sera intégré ultérieurement.
-  static final List<NoteModel> _notes = [
-    NoteModel(
-      id: '1',
-      eleveId: 'eleve_demo',
-      matiereId: 'math',
-      professeurId: 'prof_1',
-      valeur: 15.5,
-      coefficient: 3,
-      typeEvaluation: 'Devoir de synthèse',
-      date: DateTime(2026, 12, 10),
-    ),
-    NoteModel(
-      id: '2',
-      eleveId: 'eleve_demo',
-      matiereId: 'physique',
-      professeurId: 'prof_2',
-      valeur: 13,
-      coefficient: 2,
-      typeEvaluation: 'Devoir surveillé',
-      date: DateTime(2026, 12, 8),
-    ),
-    NoteModel(
-      id: '3',
-      eleveId: 'eleve_demo',
-      matiereId: 'francais',
-      professeurId: 'prof_3',
-      valeur: 16,
-      coefficient: 2,
-      typeEvaluation: 'Interrogation',
-      date: DateTime(2026, 12, 5),
-    ),
-    NoteModel(
-      id: '4',
-      eleveId: 'eleve_demo',
-      matiereId: 'anglais',
-      professeurId: 'prof_4',
-      valeur: 12.5,
-      coefficient: 2,
-      typeEvaluation: 'Devoir surveillé',
-      date: DateTime(2026, 12, 3),
-    ),
-    NoteModel(
-      id: '5',
-      eleveId: 'eleve_demo',
-      matiereId: 'informatique',
-      professeurId: 'prof_5',
-      valeur: 14,
-      coefficient: 1,
-      typeEvaluation: 'Travail pratique',
-      date: DateTime(2026, 12, 1),
-    ),
-  ];
+  @override
+  State<MesNotesPage> createState() => _MesNotesPageState();
+}
+
+class _MesNotesPageState extends State<MesNotesPage> {
+  final NoteRepositoryImpl _repository = NoteRepositoryImpl();
+
+  late Future<List<Note>> _notesFuture;
 
   static const Map<String, String> _matieres = {
     'math': 'Mathématiques',
@@ -68,20 +25,50 @@ class MesNotesPage extends StatelessWidget {
     'informatique': 'Informatique',
   };
 
-  double get _moyenneGenerale {
-    final totalCoefficients = _notes.fold<double>(
+  @override
+  void initState() {
+    super.initState();
+    _notesFuture = _chargerNotes();
+  }
+
+  Future<List<Note>> _chargerNotes() async {
+    final utilisateur = FirebaseAuth.instance.currentUser;
+
+    if (utilisateur == null) {
+      throw StateError('Aucun utilisateur connecté.');
+    }
+
+    final notes = await _repository.recupererNotesEleve(utilisateur.uid);
+
+    notes.sort((a, b) => b.date.compareTo(a.date));
+
+    return notes;
+  }
+
+  void _reessayer() {
+    setState(() {
+      _notesFuture = _chargerNotes();
+    });
+  }
+
+  double _calculerMoyenne(List<Note> notes) {
+    final totalCoefficients = notes.fold<double>(
       0,
       (total, note) => total + note.coefficient,
     );
 
     if (totalCoefficients == 0) return 0;
 
-    final totalPondere = _notes.fold<double>(
+    final totalPondere = notes.fold<double>(
       0,
       (total, note) => total + note.valeur * note.coefficient,
     );
 
     return totalPondere / totalCoefficients;
+  }
+
+  double _calculerCoefficients(List<Note> notes) {
+    return notes.fold<double>(0, (total, note) => total + note.coefficient);
   }
 
   String _formaterDate(DateTime date) {
@@ -118,150 +105,244 @@ class MesNotesPage extends StatelessWidget {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Carte de moyenne générale
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.school_outlined, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text(
-                          'Moyenne générale',
-                          style: TextStyle(color: Colors.white, fontSize: 15),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      '${_moyenneGenerale.toStringAsFixed(2).replaceAll('.', ',')} / 20',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
+        child: FutureBuilder<List<Note>>(
+          future: _notesFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppTheme.primaryColor),
+              );
+            }
+
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        color: Colors.red,
+                        size: 48,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Calculée à partir des coefficients',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 22),
-
-              // Statistiques
-              Row(
-                children: [
-                  Expanded(
-                    child: _InfoCard(
-                      titre: 'Évaluations',
-                      valeur: '${_notes.length}',
-                      icone: Icons.assignment_outlined,
-                      couleur: AppTheme.primaryColor,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _InfoCard(
-                      titre: 'Coefficients',
-                      valeur: _notes
-                          .fold<double>(
-                            0,
-                            (total, note) => total + note.coefficient,
-                          )
-                          .toStringAsFixed(0),
-                      icone: Icons.calculate_outlined,
-                      couleur: const Color(0xFF16A085),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 28),
-
-              // Liste des notes
-              const Text(
-                'Historique des notes',
-                style: TextStyle(
-                  color: AppTheme.textColor,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 6),
-
-              const Text(
-                'Retrouvez les résultats de vos évaluations.',
-                style: TextStyle(color: Colors.blueGrey, fontSize: 13),
-              ),
-
-              const SizedBox(height: 14),
-
-              ..._notes.map((note) {
-                final matiere = _matieres[note.matiereId] ?? note.matiereId;
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _NoteCard(
-                    matiere: matiere,
-                    note: note,
-                    date: _formaterDate(note.date),
-                  ),
-                );
-              }),
-
-              const SizedBox(height: 12),
-
-              // Information sur les données
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE5EAF2)),
-                ),
-                child: const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline, color: AppTheme.primaryColor),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Ces notes sont des exemples de démonstration. '
-                        'Les véritables résultats seront récupérés '
-                        'depuis Firebase dans une prochaine étape.',
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Impossible de récupérer vos notes.',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Colors.blueGrey,
-                          fontSize: 12,
-                          height: 1.5,
+                          color: AppTheme.textColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Vérifiez votre connexion Internet puis réessayez.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.blueGrey),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: _reessayer,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Réessayer'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            final notes = snapshot.data ?? [];
+
+            if (notes.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.assignment_outlined,
+                        color: AppTheme.primaryColor,
+                        size: 55,
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Aucune note disponible',
+                        style: TextStyle(
+                          color: AppTheme.textColor,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Vos résultats apparaîtront ici dès que '
+                        'vos notes seront enregistrées.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.blueGrey),
+                      ),
+                      const SizedBox(height: 16),
+                      TextButton.icon(
+                        onPressed: _reessayer,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Actualiser'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return _construireContenu(notes);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _construireContenu(List<Note> notes) {
+    final moyenne = _calculerMoyenne(notes);
+    final coefficients = _calculerCoefficients(notes);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Carte de moyenne générale
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryColor,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.school_outlined, color: Colors.white),
+                    SizedBox(width: 8),
+                    Text(
+                      'Moyenne générale',
+                      style: TextStyle(color: Colors.white, fontSize: 15),
                     ),
                   ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${moyenne.toStringAsFixed(2).replaceAll('.', ',')} / 20',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Calculée à partir des coefficients',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // Statistiques
+          Row(
+            children: [
+              Expanded(
+                child: _InfoCard(
+                  titre: 'Évaluations',
+                  valeur: '${notes.length}',
+                  icone: Icons.assignment_outlined,
+                  couleur: AppTheme.primaryColor,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _InfoCard(
+                  titre: 'Coefficients',
+                  valeur: coefficients.toStringAsFixed(0),
+                  icone: Icons.calculate_outlined,
+                  couleur: const Color(0xFF16A085),
                 ),
               ),
             ],
           ),
-        ),
+
+          const SizedBox(height: 28),
+
+          // Liste des notes
+          const Text(
+            'Historique des notes',
+            style: TextStyle(
+              color: AppTheme.textColor,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          const Text(
+            'Retrouvez les résultats de vos évaluations.',
+            style: TextStyle(color: Colors.blueGrey, fontSize: 13),
+          ),
+
+          const SizedBox(height: 14),
+
+          ...notes.map((note) {
+            final matiere = _matieres[note.matiereId] ?? note.matiereId;
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _NoteCard(
+                matiere: matiere,
+                note: note,
+                date: _formaterDate(note.date),
+              ),
+            );
+          }),
+
+          const SizedBox(height: 12),
+
+          // Information sur les données
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE5EAF2)),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline, color: AppTheme.primaryColor),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Ces résultats sont récupérés directement '
+                    'depuis votre base de données Firebase.',
+                    style: TextStyle(
+                      color: Colors.blueGrey,
+                      fontSize: 12,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -316,7 +397,7 @@ class _InfoCard extends StatelessWidget {
 // Carte d'une note
 class _NoteCard extends StatelessWidget {
   final String matiere;
-  final NoteModel note;
+  final Note note;
   final String date;
 
   const _NoteCard({
