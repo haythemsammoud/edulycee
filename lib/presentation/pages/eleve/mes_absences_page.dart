@@ -1,35 +1,79 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/repositories/absence_repository_impl.dart';
+import '../../../domain/entities/absence.dart';
 import '../../themes/app_theme.dart';
 
-class MesAbsencesPage extends StatelessWidget {
+class MesAbsencesPage extends StatefulWidget {
   const MesAbsencesPage({super.key});
 
-  static const List<_Absence> _absences = [
-    _Absence(
-      date: '12 décembre 2026',
-      matiere: 'Mathématiques',
-      horaire: '08:00 - 09:00',
-      motif: 'Raison personnelle',
-      justifiee: true,
-    ),
-    _Absence(
-      date: '18 décembre 2026',
-      matiere: 'Physique',
-      horaire: '09:00 - 10:00',
-      motif: 'Aucun justificatif fourni',
-      justifiee: false,
-    ),
-  ];
+  @override
+  State<MesAbsencesPage> createState() => _MesAbsencesPageState();
+}
+
+class _MesAbsencesPageState extends State<MesAbsencesPage> {
+  late Future<List<Absence>> _absencesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _chargerAbsences();
+  }
+
+  void _chargerAbsences() {
+    final utilisateur = FirebaseAuth.instance.currentUser;
+
+    if (utilisateur == null) {
+      _absencesFuture = Future.error(Exception('Aucun utilisateur connecté.'));
+      return;
+    }
+
+    _absencesFuture = AbsenceRepositoryImpl().recupererAbsencesEleve(
+      utilisateur.uid,
+    );
+  }
+
+  void _reessayer() {
+    setState(() {
+      _chargerAbsences();
+    });
+  }
+
+  String _formaterDate(DateTime date) {
+    const mois = [
+      'janvier',
+      'février',
+      'mars',
+      'avril',
+      'mai',
+      'juin',
+      'juillet',
+      'août',
+      'septembre',
+      'octobre',
+      'novembre',
+      'décembre',
+    ];
+
+    return '${date.day} ${mois[date.month - 1]} ${date.year}';
+  }
+
+  String _nomMatiere(String matiereId) {
+    const matieres = {
+      'math': 'Mathématiques',
+      'mathematiques': 'Mathématiques',
+      'physique': 'Physique',
+      'francais': 'Français',
+      'anglais': 'Anglais',
+      'informatique': 'Informatique',
+    };
+
+    return matieres[matiereId.toLowerCase()] ?? matiereId;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final totalAbsences = _absences.length;
-    final absencesJustifiees = _absences
-        .where((absence) => absence.justifiee)
-        .length;
-    final absencesNonJustifiees = totalAbsences - absencesJustifiees;
-
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
@@ -43,158 +87,224 @@ class MesAbsencesPage extends StatelessWidget {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Carte principale
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor,
-                  borderRadius: BorderRadius.circular(20),
+        child: FutureBuilder<List<Absence>>(
+          future: _absencesFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppTheme.primaryColor),
+              );
+            }
+
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        color: Colors.red,
+                        size: 45,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Impossible de récupérer les absences.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppTheme.textColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: _reessayer,
+                        child: const Text('Réessayer'),
+                      ),
+                    ],
+                  ),
                 ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.event_busy_outlined,
-                      color: Colors.white,
-                      size: 30,
+              );
+            }
+
+            final absences = snapshot.data ?? [];
+
+            final totalAbsences = absences.length;
+            final absencesJustifiees = absences
+                .where((absence) => absence.justifiee)
+                .length;
+            final absencesNonJustifiees = totalAbsences - absencesJustifiees;
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Carte principale
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor,
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                    SizedBox(height: 12),
-                    Text(
-                      'Suivi de mes absences',
-                      style: TextStyle(
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.event_busy_outlined,
+                          color: Colors.white,
+                          size: 30,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Suivi de mes absences',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 21,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Consultez votre historique de présence scolaire.',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  // Statistiques
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatistiqueCard(
+                          titre: 'Total',
+                          valeur: '$totalAbsences',
+                          icone: Icons.event_busy_outlined,
+                          couleur: AppTheme.primaryColor,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatistiqueCard(
+                          titre: 'Justifiées',
+                          valeur: '$absencesJustifiees',
+                          icone: Icons.check_circle_outline,
+                          couleur: const Color(0xFF16A085),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatistiqueCard(
+                          titre: 'Non justifiées',
+                          valeur: '$absencesNonJustifiees',
+                          icone: Icons.warning_amber_outlined,
+                          couleur: const Color(0xFFE67E22),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  const Text(
+                    'Historique des absences',
+                    style: TextStyle(
+                      color: AppTheme.textColor,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  const Text(
+                    'Retrouvez les détails de vos absences.',
+                    style: TextStyle(color: Colors.blueGrey, fontSize: 13),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  if (absences.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
                         color: Colors.white,
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFE5EAF2)),
+                      ),
+                      child: const Column(
+                        children: [
+                          Icon(
+                            Icons.event_available_outlined,
+                            color: AppTheme.primaryColor,
+                            size: 40,
+                          ),
+                          SizedBox(height: 12),
+                          Text(
+                            'Aucune absence enregistrée.',
+                            style: TextStyle(
+                              color: AppTheme.textColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    ...absences.map(
+                      (absence) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _AbsenceCard(
+                          absence: absence,
+                          date: _formaterDate(absence.date),
+                          matiere: _nomMatiere(absence.matiereId),
+                        ),
                       ),
                     ),
-                    SizedBox(height: 6),
-                    Text(
-                      'Consultez votre historique de présence scolaire.',
-                      style: TextStyle(color: Colors.white70, fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
 
-              const SizedBox(height: 22),
+                  const SizedBox(height: 8),
 
-              // Statistiques
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatistiqueCard(
-                      titre: 'Total',
-                      valeur: '$totalAbsences',
-                      icone: Icons.event_busy_outlined,
-                      couleur: AppTheme.primaryColor,
+                  // Information
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFE5EAF2)),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _StatistiqueCard(
-                      titre: 'Justifiées',
-                      valeur: '$absencesJustifiees',
-                      icone: Icons.check_circle_outline,
-                      couleur: const Color(0xFF16A085),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _StatistiqueCard(
-                      titre: 'Non justifiées',
-                      valeur: '$absencesNonJustifiees',
-                      icone: Icons.warning_amber_outlined,
-                      couleur: const Color(0xFFE67E22),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.info_outline, color: AppTheme.primaryColor),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Les informations affichées proviennent '
+                            'de votre dossier scolaire sur Firebase.',
+                            style: TextStyle(
+                              color: Colors.blueGrey,
+                              fontSize: 12,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-
-              const SizedBox(height: 28),
-
-              const Text(
-                'Historique des absences',
-                style: TextStyle(
-                  color: AppTheme.textColor,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 6),
-
-              const Text(
-                'Retrouvez les détails de vos absences.',
-                style: TextStyle(color: Colors.blueGrey, fontSize: 13),
-              ),
-
-              const SizedBox(height: 16),
-
-              ..._absences.map(
-                (absence) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _AbsenceCard(absence: absence),
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              // Information
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE5EAF2)),
-                ),
-                child: const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline, color: AppTheme.primaryColor),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Ces absences sont des données de démonstration. '
-                        'Les informations réelles seront récupérées '
-                        'depuis Firebase ultérieurement.',
-                        style: TextStyle(
-                          color: Colors.blueGrey,
-                          fontSize: 12,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
-}
-
-class _Absence {
-  final String date;
-  final String matiere;
-  final String horaire;
-  final String motif;
-  final bool justifiee;
-
-  const _Absence({
-    required this.date,
-    required this.matiere,
-    required this.horaire,
-    required this.motif,
-    required this.justifiee,
-  });
 }
 
 class _StatistiqueCard extends StatelessWidget {
@@ -244,9 +354,15 @@ class _StatistiqueCard extends StatelessWidget {
 }
 
 class _AbsenceCard extends StatelessWidget {
-  final _Absence absence;
+  final Absence absence;
+  final String date;
+  final String matiere;
 
-  const _AbsenceCard({required this.absence});
+  const _AbsenceCard({
+    required this.absence,
+    required this.date,
+    required this.matiere,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -281,7 +397,7 @@ class _AbsenceCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      absence.matiere,
+                      matiere,
                       style: const TextStyle(
                         color: AppTheme.textColor,
                         fontWeight: FontWeight.bold,
@@ -290,7 +406,7 @@ class _AbsenceCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      absence.date,
+                      date,
                       style: const TextStyle(
                         color: Colors.blueGrey,
                         fontSize: 12,
